@@ -1,0 +1,782 @@
+{% extends "base.html" %}
+
+{% block title %}Painel do Cliente - Sistema de Agendamento{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar">
+            <div class="p-3 text-center border-bottom border-secondary">
+                <i class="fas fa-user fa-2x text-primary mb-2"></i>
+                <h5 class="text-white mb-0">Meus Agendamentos</h5>
+                <small class="text-light" id="clientName">Cliente</small>
+            </div>
+            
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="#" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt me-2"></i>
+                    Dashboard
+                </a>
+                <a class="nav-link" href="#" data-section="services">
+                    <i class="fas fa-cut me-2"></i>
+                    Serviços Disponíveis
+                </a>
+                <a class="nav-link" href="#" data-section="appointments">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    Meus Agendamentos
+                </a>
+                <a class="nav-link" href="#" data-section="history">
+                    <i class="fas fa-history me-2"></i>
+                    Histórico
+                </a>
+                <hr class="border-secondary">
+                <a class="nav-link text-danger" href="#" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt me-2"></i>
+                    Sair
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <button class="btn btn-outline-primary d-md-none sidebar-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="h3 mb-0 text-dark" id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="text-muted me-3" id="currentDateTime"></span>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-2"></i>
+                            <span id="userDisplayName">Cliente</span>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Meu Perfil</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" id="logoutBtn2"><i class="fas fa-sign-out-alt me-2"></i>Sair</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="alerts-container"></div>
+            
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="content-section">
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                            <div class="card-body text-center py-5">
+                                <i class="fas fa-store fa-3x mb-3"></i>
+                                <h2 id="salonName">Meu Salão</h2>
+                                <p class="lead" id="salonDescription">Bem-vindo ao seu salão de beleza!</p>
+                                <button class="btn btn-light btn-lg" onclick="showSection('services'); $('.nav-link').removeClass('active'); $('.nav-link[data-section=services]').addClass('active');">
+                                    <i class="fas fa-cut me-2"></i>
+                                    Ver Serviços
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-4 mb-4">
+                        <div class="stats-card">
+                            <div class="stats-icon" style="background: linear-gradient(45deg, #4facfe, #00f2fe);">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <h3 class="mb-1" id="totalAppointments">0</h3>
+                            <p class="text-muted mb-0">Total de Agendamentos</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="stats-card">
+                            <div class="stats-icon" style="background: linear-gradient(45deg, #f093fb, #f5576c);">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h3 class="mb-1" id="upcomingAppointments">0</h3>
+                            <p class="text-muted mb-0">Próximos Agendamentos</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                        <div class="stats-card">
+                            <div class="stats-icon" style="background: linear-gradient(45deg, #fa709a, #fee140);">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <h3 class="mb-1" id="completedAppointments">0</h3>
+                            <p class="text-muted mb-0">Serviços Concluídos</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-calendar-alt me-2"></i>
+                                    Próximos Agendamentos
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <div id="nextAppointments">
+                                    <div class="text-center py-3">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        Carregando...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Services Section -->
+            <div id="services-section" class="content-section" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>Serviços Disponíveis</h4>
+                    <div class="d-flex gap-2">
+                        <select class="form-select" id="categoryFilter" style="width: auto;">
+                            <option value="">Todas as Categorias</option>
+                            <option value="Corte">Corte</option>
+                            <option value="Coloração">Coloração</option>
+                            <option value="Tratamento">Tratamento</option>
+                            <option value="Escova">Escova</option>
+                            <option value="Manicure">Manicure</option>
+                            <option value="Pedicure">Pedicure</option>
+                        </select>
+                        <button class="btn btn-outline-primary" onclick="loadServices()">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="row" id="servicesContainer">
+                    <div class="col-12 text-center py-4">
+                        <i class="fas fa-spinner fa-spin me-2"></i>
+                        Carregando serviços...
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Appointments Section -->
+            <div id="appointments-section" class="content-section" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>Meus Agendamentos</h4>
+                    <div class="d-flex gap-2">
+                        <select class="form-select" id="appointmentStatusFilter" style="width: auto;">
+                            <option value="">Todos os Status</option>
+                            <option value="scheduled">Agendado</option>
+                            <option value="confirmed">Confirmado</option>
+                            <option value="completed">Concluído</option>
+                            <option value="cancelled">Cancelado</option>
+                        </select>
+                        <button class="btn btn-outline-primary" onclick="loadMyAppointments()">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="row" id="appointmentsContainer">
+                    <div class="col-12 text-center py-4">
+                        <i class="fas fa-spinner fa-spin me-2"></i>
+                        Carregando agendamentos...
+                    </div>
+                </div>
+            </div>
+            
+            <!-- History Section -->
+            <div id="history-section" class="content-section" style="display: none;">
+                <h4 class="mb-4">Histórico de Agendamentos</h4>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Serviços Realizados</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="historyContainer">
+                            <div class="text-center py-3">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                Carregando histórico...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Book Appointment Modal -->
+<div class="modal fade" id="bookAppointmentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-calendar-plus me-2"></i>
+                    Agendar Serviço
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="bookAppointmentForm">
+                    <input type="hidden" id="selectedServiceId">
+                    <input type="hidden" id="selectedMerchantId">
+                    
+                    <div class="mb-3">
+                        <h6>Serviço Selecionado:</h6>
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <div id="selectedServiceInfo">
+                                    <!-- Service info will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="appointmentDate" class="form-label">Data</label>
+                                <input type="date" class="form-control" id="appointmentDate" name="appointment_date" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="employeeSelect" class="form-label">Funcionário</label>
+                                <select class="form-select" id="employeeSelect" name="employee_id" required>
+                                    <option value="">Selecione um funcionário</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="appointmentTime" class="form-label">Horário Disponível</label>
+                        <div id="availableTimesContainer">
+                            <p class="text-muted">Selecione uma data e funcionário para ver os horários disponíveis.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="appointmentNotes" class="form-label">Observações (opcional)</label>
+                        <textarea class="form-control" id="appointmentNotes" name="notes" rows="3" placeholder="Alguma observação especial para o agendamento..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="bookAppointmentForm" class="btn btn-primary" id="bookAppointmentBtn">
+                    <i class="fas fa-calendar-check me-2"></i>
+                    Confirmar Agendamento
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let selectedTime = null;
+
+$(document).ready(function() {
+    // Update current date/time
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    
+    // Load dashboard data
+    loadDashboard();
+    
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    $('#appointmentDate').attr('min', today);
+    
+    // Navigation
+    $('.nav-link[data-section]').click(function(e) {
+        e.preventDefault();
+        const section = $(this).data('section');
+        showSection(section);
+        
+        $('.nav-link').removeClass('active');
+        $(this).addClass('active');
+        
+        $('#pageTitle').text($(this).text().trim());
+    });
+    
+    // Logout
+    $('#logoutBtn, #logoutBtn2').click(function(e) {
+        e.preventDefault();
+        logout();
+    });
+    
+    // Form submission
+    $('#bookAppointmentForm').submit(function(e) {
+        e.preventDefault();
+        bookAppointment();
+    });
+    
+    // Date and employee change handlers
+    $('#appointmentDate, #employeeSelect').change(function() {
+        if ($('#appointmentDate').val() && $('#employeeSelect').val()) {
+            loadAvailableTimes();
+        }
+    });
+    
+    // Filters
+    $('#appointmentStatusFilter').change(function() {
+        loadMyAppointments();
+    });
+    
+    $('#categoryFilter').change(function() {
+        loadServices();
+    });
+});
+
+function updateDateTime() {
+    const now = new Date();
+    const options = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    };
+    $('#currentDateTime').text(now.toLocaleDateString('pt-BR', options));
+}
+
+function showSection(section) {
+    $('.content-section').hide();
+    $(`#${section}-section`).show();
+    
+    // Load section data
+    switch(section) {
+        case 'salons':
+            loadSalons();
+            break;
+        case 'services':
+            loadServices();
+            break;
+        case 'appointments':
+            loadMyAppointments();
+            break;
+        case 'history':
+            loadHistory();
+            break;
+    }
+}
+
+function loadDashboard() {
+    // Carregar informações do salão do cliente
+    makeRequest('/api/client/my-salon')
+    .done(function(response) {
+        const salon = response.salon;
+        $('#salonName').text(salon.business_name);
+        $('#salonDescription').text(salon.description || 'Bem-vindo ao seu salão de beleza!');
+        $('#clientName').text(salon.business_name);
+        $('#userDisplayName').text(salon.business_name);
+    })
+    .fail(function(xhr) {
+        console.log('Erro ao carregar informações do salão');
+    });
+    
+    // Load appointment statistics
+    makeRequest('/api/client/appointments')
+    .done(function(response) {
+        const appointments = response.appointments;
+        
+        $('#totalAppointments').text(appointments.length);
+        
+        const upcoming = appointments.filter(apt => 
+            apt.status === 'scheduled' || apt.status === 'confirmed'
+        ).length;
+        $('#upcomingAppointments').text(upcoming);
+        
+        const completed = appointments.filter(apt => 
+            apt.status === 'completed'
+        ).length;
+        $('#completedAppointments').text(completed);
+        
+        // Show next appointments
+        const nextAppts = appointments
+            .filter(apt => apt.status === 'scheduled' || apt.status === 'confirmed')
+            .slice(0, 3);
+        
+        let html = '';
+        if (nextAppts.length === 0) {
+            html = '<p class="text-muted text-center">Nenhum agendamento próximo.</p>';
+        } else {
+            nextAppts.forEach(function(apt) {
+                const dateTime = new Date(apt.appointment_date + 'T' + apt.appointment_time).toLocaleString('pt-BR');
+                html += `
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                        <div>
+                            <strong>${apt.service ? apt.service.name : 'N/A'}</strong><br>
+                            <small class="text-muted">${dateTime} - ${apt.employee ? apt.employee.name : 'N/A'}</small>
+                        </div>
+                        <span class="badge bg-primary">${apt.status === 'scheduled' ? 'Agendado' : 'Confirmado'}</span>
+                    </div>
+                `;
+            });
+        }
+        
+        $('#nextAppointments').html(html);
+    })
+    .fail(function(xhr) {
+        showAlert('Erro ao carregar dashboard', 'danger');
+    });
+}
+
+function loadServices() {
+    const category = $('#categoryFilter').val();
+    
+    let url = '/api/client/services';
+    if (category) url += `?category=${encodeURIComponent(category)}`;
+    
+    $('#servicesContainer').html('<div class="col-12 text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Carregando serviços...</div>');
+    
+    makeRequest(url)
+    .done(function(response) {
+        let html = '';
+        
+        if (response.services.length === 0) {
+            html = '<div class="col-12 text-center py-4">Nenhum serviço encontrado.</div>';
+        } else {
+            response.services.forEach(function(service) {
+                const price = 'R$ ' + parseFloat(service.price).toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                const duration = service.duration_minutes + ' min';
+                
+                html += `
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title">${service.name}</h5>
+                                    <span class="badge bg-primary">${service.category || 'Geral'}</span>
+                                </div>
+                                <p class="card-text">${service.description || 'Sem descrição disponível'}</p>
+                                <div class="mb-2">
+                                    <strong class="text-success">${price}</strong>
+                                    <small class="text-muted ms-2">${duration}</small>
+                                </div>
+                                <div class="mb-2">
+                                    <small class="text-muted">
+                                        <i class="fas fa-store me-1"></i>
+                                        ${service.merchant ? service.merchant.business_name : 'N/A'}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-success btn-sm w-100" onclick="openBookingModal(${service.id}, ${service.merchant_id})">
+                                    <i class="fas fa-calendar-plus me-1"></i>
+                                    Agendar Serviço
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        $('#servicesContainer').html(html);
+    })
+    .fail(function(xhr) {
+        $('#servicesContainer').html('<div class="col-12 text-center py-4 text-danger">Erro ao carregar serviços</div>');
+    });
+}
+
+function loadMyAppointments() {
+    const status = $('#appointmentStatusFilter').val();
+    
+    let url = '/api/client/appointments';
+    if (status) url += `?status=${status}`;
+    
+    $('#appointmentsContainer').html('<div class="col-12 text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Carregando agendamentos...</div>');
+    
+    makeRequest(url)
+    .done(function(response) {
+        let html = '';
+        
+        if (response.appointments.length === 0) {
+            html = '<div class="col-12 text-center py-4">Nenhum agendamento encontrado.</div>';
+        } else {
+            response.appointments.forEach(function(appointment) {
+                const statusBadges = {
+                    'scheduled': '<span class="badge bg-primary">Agendado</span>',
+                    'confirmed': '<span class="badge bg-info">Confirmado</span>',
+                    'completed': '<span class="badge bg-success">Concluído</span>',
+                    'cancelled': '<span class="badge bg-danger">Cancelado</span>',
+                    'no_show': '<span class="badge bg-warning">Não Compareceu</span>'
+                };
+                
+                const statusBadge = statusBadges[appointment.status] || '<span class="badge bg-secondary">Desconhecido</span>';
+                const price = 'R$ ' + parseFloat(appointment.total_price).toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                const dateTime = new Date(appointment.appointment_date + 'T' + appointment.appointment_time).toLocaleString('pt-BR');
+                
+                const canCancel = appointment.status === 'scheduled' || appointment.status === 'confirmed';
+                
+                html += `
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title">${appointment.service ? appointment.service.name : 'N/A'}</h5>
+                                    ${statusBadge}
+                                </div>
+                                <p class="card-text">
+                                    <strong>Data/Hora:</strong> ${dateTime}<br>
+                                    <strong>Funcionário:</strong> ${appointment.employee ? appointment.employee.name : 'N/A'}<br>
+                                    <strong>Valor:</strong> ${price}
+                                </p>
+                                ${appointment.notes ? `<p class="card-text"><small class="text-muted">Obs: ${appointment.notes}</small></p>` : ''}
+                            </div>
+                            <div class="card-footer">
+                                ${canCancel ? 
+                                    `<button class="btn btn-danger btn-sm" onclick="cancelAppointment(${appointment.id})">
+                                        <i class="fas fa-times me-1"></i>
+                                        Cancelar
+                                    </button>` : 
+                                    '<small class="text-muted">Agendamento finalizado</small>'
+                                }
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        $('#appointmentsContainer').html(html);
+    })
+    .fail(function(xhr) {
+        $('#appointmentsContainer').html('<div class="col-12 text-center py-4 text-danger">Erro ao carregar agendamentos</div>');
+    });
+}
+
+function loadHistory() {
+    makeRequest('/api/client/appointments?status=completed')
+    .done(function(response) {
+        let html = '';
+        
+        if (response.appointments.length === 0) {
+            html = '<p class="text-center text-muted">Nenhum serviço realizado ainda.</p>';
+        } else {
+            response.appointments.forEach(function(appointment) {
+                const price = 'R$ ' + parseFloat(appointment.total_price).toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                const dateTime = new Date(appointment.appointment_date + 'T' + appointment.appointment_time).toLocaleString('pt-BR');
+                
+                html += `
+                    <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+                        <div>
+                            <h6 class="mb-1">${appointment.service ? appointment.service.name : 'N/A'}</h6>
+                            <small class="text-muted">
+                                ${dateTime} - ${appointment.employee ? appointment.employee.name : 'N/A'}
+                            </small>
+                        </div>
+                        <div class="text-end">
+                            <strong class="text-success">${price}</strong><br>
+                            <span class="badge bg-success">Concluído</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        $('#historyContainer').html(html);
+    })
+    .fail(function(xhr) {
+        $('#historyContainer').html('<p class="text-center text-danger">Erro ao carregar histórico</p>');
+    });
+}
+
+function viewSalonServices(merchantId) {
+    // Switch to services section and filter by merchant
+    showSection('services');
+    $('.nav-link').removeClass('active');
+    $('.nav-link[data-section=services]').addClass('active');
+    $('#pageTitle').text('Serviços Disponíveis');
+    
+    // Load services for this merchant
+    makeRequest(`/api/client/services?merchant_id=${merchantId}`)
+    .done(function(response) {
+        let html = '';
+        
+        if (response.services.length === 0) {
+            html = '<div class="col-12 text-center py-4">Este salão não possui serviços cadastrados.</div>';
+        } else {
+            response.services.forEach(function(service) {
+                const price = 'R$ ' + parseFloat(service.price).toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                const duration = service.duration_minutes + ' min';
+                
+                html += `
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="card-title">${service.name}</h5>
+                                    <span class="badge bg-primary">${service.category || 'Geral'}</span>
+                                </div>
+                                <p class="card-text">${service.description || 'Sem descrição disponível'}</p>
+                                <div class="mb-2">
+                                    <strong class="text-success">${price}</strong>
+                                    <small class="text-muted ms-2">${duration}</small>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <button class="btn btn-success btn-sm w-100" onclick="openBookingModal(${service.id}, ${service.merchant_id})">
+                                    <i class="fas fa-calendar-plus me-1"></i>
+                                    Agendar Serviço
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+        
+        $('#servicesContainer').html(html);
+    });
+}
+
+function openBookingModal(serviceId, merchantId) {
+    $('#selectedServiceId').val(serviceId);
+    $('#selectedMerchantId').val(merchantId);
+    
+    // Get service details
+    makeRequest(`/api/client/merchants/${merchantId}`)
+    .done(function(response) {
+        const service = response.merchant.services.find(s => s.id == serviceId);
+        if (service) {
+            const price = 'R$ ' + parseFloat(service.price).toLocaleString('pt-BR', {minimumFractionDigits: 2});
+            const duration = service.duration_minutes + ' min';
+            
+            $('#selectedServiceInfo').html(`
+                <h6>${service.name}</h6>
+                <p class="mb-1">${service.description || 'Sem descrição'}</p>
+                <div>
+                    <strong class="text-success">${price}</strong>
+                    <small class="text-muted ms-2">${duration}</small>
+                </div>
+            `);
+        }
+        
+        // Populate employees
+        let employeeOptions = '<option value="">Selecione um funcionário</option>';
+        response.merchant.employees.forEach(function(employee) {
+            employeeOptions += `<option value="${employee.id}">${employee.name}</option>`;
+        });
+        $('#employeeSelect').html(employeeOptions);
+        
+        $('#bookAppointmentModal').modal('show');
+    });
+}
+
+function loadAvailableTimes() {
+    const employeeId = $('#employeeSelect').val();
+    const date = $('#appointmentDate').val();
+    
+    if (!employeeId || !date) return;
+    
+    $('#availableTimesContainer').html('<p class="text-muted">Carregando horários disponíveis...</p>');
+    
+    makeRequest(`/api/client/employees/${employeeId}/availability?date=${date}`)
+    .done(function(response) {
+        let html = '';
+        
+        if (response.available_times.length === 0) {
+            html = '<p class="text-muted">Nenhum horário disponível para esta data.</p>';
+        } else {
+            html = '<div class="row">';
+            response.available_times.forEach(function(time) {
+                html += `
+                    <div class="col-md-3 col-sm-4 col-6 mb-2">
+                        <button type="button" class="btn btn-outline-primary btn-sm w-100 time-slot" data-time="${time}">
+                            ${time}
+                        </button>
+                    </div>
+                `;
+            });
+            html += '</div>';
+        }
+        
+        $('#availableTimesContainer').html(html);
+        
+        // Handle time selection
+        $('.time-slot').click(function() {
+            $('.time-slot').removeClass('btn-primary').addClass('btn-outline-primary');
+            $(this).removeClass('btn-outline-primary').addClass('btn-primary');
+            selectedTime = $(this).data('time');
+        });
+    })
+    .fail(function(xhr) {
+        $('#availableTimesContainer').html('<p class="text-danger">Erro ao carregar horários disponíveis.</p>');
+    });
+}
+
+function bookAppointment() {
+    if (!selectedTime) {
+        showAlert('Por favor, selecione um horário.', 'warning');
+        return;
+    }
+    
+    const formData = {
+        merchant_id: parseInt($('#selectedMerchantId').val()),
+        employee_id: parseInt($('#employeeSelect').val()),
+        service_id: parseInt($('#selectedServiceId').val()),
+        appointment_date: $('#appointmentDate').val(),
+        appointment_time: selectedTime,
+        notes: $('#appointmentNotes').val()
+    };
+    
+    $('#bookAppointmentBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Agendando...');
+    
+    makeRequest('/api/client/appointments', 'POST', formData)
+    .done(function(response) {
+        showAlert(response.message, 'success');
+        $('#bookAppointmentModal').modal('hide');
+        $('#bookAppointmentForm')[0].reset();
+        selectedTime = null;
+        loadDashboard();
+        loadMyAppointments();
+    })
+    .fail(function(xhr) {
+        const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao criar agendamento';
+        showAlert(error, 'danger');
+    })
+    .always(function() {
+        $('#bookAppointmentBtn').prop('disabled', false).html('<i class="fas fa-calendar-check me-2"></i>Confirmar Agendamento');
+    });
+}
+
+function cancelAppointment(id) {
+    if (confirm('Tem certeza que deseja cancelar este agendamento?')) {
+        makeRequest(`/api/client/appointments/${id}/cancel`, 'POST')
+        .done(function(response) {
+            showAlert(response.message, 'success');
+            loadMyAppointments();
+            loadDashboard();
+        })
+        .fail(function(xhr) {
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao cancelar agendamento';
+            showAlert(error, 'danger');
+        });
+    }
+}
+
+function logout() {
+    makeRequest('/api/auth/logout', 'POST')
+    .done(function() {
+        window.location.href = '/login';
+    })
+    .fail(function() {
+        window.location.href = '/login';
+    });
+}
+</script>
+{% endblock %}
+

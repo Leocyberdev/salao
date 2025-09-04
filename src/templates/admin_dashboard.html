@@ -1,0 +1,714 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Administrativo - Sistema de Agendamento{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar">
+            <div class="p-3 text-center border-bottom border-secondary">
+                <i class="fas fa-user-shield fa-2x text-primary mb-2"></i>
+                <h5 class="text-white mb-0">Admin Panel</h5>
+                <small class="text-light" id="adminName">Administrador</small>
+            </div>
+            
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="#" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt me-2"></i>
+                    Dashboard
+                </a>
+                <a class="nav-link" href="#" data-section="merchants">
+                    <i class="fas fa-store me-2"></i>
+                    Comerciantes
+                </a>
+                <a class="nav-link" href="#" data-section="users">
+                    <i class="fas fa-users me-2"></i>
+                    Usuários
+                </a>
+                <a class="nav-link" href="#" data-section="reports">
+                    <i class="fas fa-chart-bar me-2"></i>
+                    Relatórios
+                </a>
+                <a class="nav-link" href="#" data-section="settings">
+                    <i class="fas fa-cog me-2"></i>
+                    Configurações
+                </a>
+                <hr class="border-secondary">
+                <a class="nav-link text-danger" href="#" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt me-2"></i>
+                    Sair
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <button class="btn btn-outline-primary d-md-none sidebar-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="h3 mb-0 text-dark" id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="text-muted me-3" id="currentDateTime"></span>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-2"></i>
+                            Admin
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-user me-2"></i>Perfil</a></li>
+                            <li><a class="dropdown-item" href="#"><i class="fas fa-cog me-2"></i>Configurações</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" id="logoutBtn2"><i class="fas fa-sign-out-alt me-2"></i>Sair</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="alerts-container"></div>
+            
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="content-section">
+                <div class="row">
+                    <div class="col-md-3 mb-4">
+                        <div class="stats-card">
+                            <div class="stats-icon" style="background: linear-gradient(45deg, #667eea, #764ba2);">
+                                <i class="fas fa-store"></i>
+                            </div>
+                            <h3 class="mb-1" id="totalMerchants">0</h3>
+                            <p class="text-muted mb-0">Total de Comerciantes</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="stats-card">
+                            <div class="stats-icon" style="background: linear-gradient(45deg, #f093fb, #f5576c);">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h3 class="mb-1" id="totalUsers">0</h3>
+                            <p class="text-muted mb-0">Total de Usuários</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="stats-card">
+                            <div class="stats-icon" style="background: linear-gradient(45deg, #4facfe, #00f2fe);">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <h3 class="mb-1" id="totalAppointments">0</h3>
+                            <p class="text-muted mb-0">Total de Agendamentos</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="stats-card">
+                            <div class="stats-icon" style="background: linear-gradient(45deg, #fa709a, #fee140);">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <h3 class="mb-1" id="pendingMerchants">0</h3>
+                            <p class="text-muted mb-0">Comerciantes Pendentes</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-chart-line me-2"></i>
+                                    Agendamentos por Status
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="appointmentsChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-user-plus me-2"></i>
+                                    Novos Usuários (30 dias)
+                                </h5>
+                            </div>
+                            <div class="card-body text-center">
+                                <h2 class="text-primary" id="newUsers30Days">0</h2>
+                                <p class="text-muted">usuários registrados</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Merchants Section -->
+            <div id="merchants-section" class="content-section" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>Gerenciar Comerciantes</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addMerchantModal">
+                        <i class="fas fa-plus me-2"></i>
+                        Adicionar Comerciante
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h5 class="mb-0">Lista de Comerciantes</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex gap-2">
+                                    <select class="form-select" id="merchantStatusFilter">
+                                        <option value="all">Todos</option>
+                                        <option value="approved">Aprovados</option>
+                                        <option value="pending">Pendentes</option>
+                                    </select>
+                                    <button class="btn btn-outline-primary" onclick="loadMerchants()">
+                                        <i class="fas fa-sync"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nome do Negócio</th>
+                                        <th>Usuário</th>
+                                        <th>Email</th>
+                                        <th>Status</th>
+                                        <th>Data de Criação</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="merchantsTableBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4">
+                                            <i class="fas fa-spinner fa-spin me-2"></i>
+                                            Carregando...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Users Section -->
+            <div id="users-section" class="content-section" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>Gerenciar Usuários</h4>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h5 class="mb-0">Lista de Usuários</h5>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex gap-2">
+                                    <select class="form-select" id="userRoleFilter">
+                                        <option value="">Todos os Tipos</option>
+                                        <option value="admin">Administradores</option>
+                                        <option value="merchant">Comerciantes</option>
+                                        <option value="client">Clientes</option>
+                                    </select>
+                                    <button class="btn btn-outline-primary" onclick="loadUsers()">
+                                        <i class="fas fa-sync"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Usuário</th>
+                                        <th>Email</th>
+                                        <th>Tipo</th>
+                                        <th>Status</th>
+                                        <th>Data de Criação</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4">
+                                            <i class="fas fa-spinner fa-spin me-2"></i>
+                                            Carregando...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reports Section -->
+            <div id="reports-section" class="content-section" style="display: none;">
+                <h4 class="mb-4">Relatórios</h4>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Seção de relatórios em desenvolvimento.
+                </div>
+            </div>
+            
+            <!-- Settings Section -->
+            <div id="settings-section" class="content-section" style="display: none;">
+                <h4 class="mb-4">Configurações do Sistema</h4>
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Seção de configurações em desenvolvimento.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Merchant Modal -->
+<div class="modal fade" id="addMerchantModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-store me-2"></i>
+                    Adicionar Novo Comerciante
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addMerchantForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="merchantUsername" class="form-label">Usuário</label>
+                                <input type="text" class="form-control" id="merchantUsername" name="username" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="merchantEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="merchantEmail" name="email" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="merchantPassword" class="form-label">Senha</label>
+                                <input type="password" class="form-control" id="merchantPassword" name="password" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="merchantBusinessName" class="form-label">Nome do Negócio</label>
+                                <input type="text" class="form-control" id="merchantBusinessName" name="business_name" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="merchantPhone" class="form-label">Telefone</label>
+                                <input type="tel" class="form-control" id="merchantPhone" name="phone">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="merchantCity" class="form-label">Cidade</label>
+                                <input type="text" class="form-control" id="merchantCity" name="city">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="merchantAddress" class="form-label">Endereço</label>
+                        <input type="text" class="form-control" id="merchantAddress" name="address">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="merchantDescription" class="form-label">Descrição</label>
+                        <textarea class="form-control" id="merchantDescription" name="description" rows="3"></textarea>
+                    </div>
+                    
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="merchantApproved" name="is_approved" checked>
+                        <label class="form-check-label" for="merchantApproved">
+                            Aprovar automaticamente
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="addMerchantForm" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>
+                    Salvar Comerciante
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let appointmentsChart;
+
+$(document).ready(function() {
+    // Update current date/time
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    
+    // Load dashboard data
+    loadDashboard();
+    
+    // Navigation
+    $('.nav-link[data-section]').click(function(e) {
+        e.preventDefault();
+        const section = $(this).data('section');
+        showSection(section);
+        
+        $('.nav-link').removeClass('active');
+        $(this).addClass('active');
+        
+        $('#pageTitle').text($(this).text().trim());
+    });
+    
+    // Logout
+    $('#logoutBtn, #logoutBtn2').click(function(e) {
+        e.preventDefault();
+        logout();
+    });
+    
+    // Add merchant form
+    $('#addMerchantForm').submit(function(e) {
+        e.preventDefault();
+        addMerchant();
+    });
+    
+    // Merchant status filter
+    $('#merchantStatusFilter').change(function() {
+        loadMerchants();
+    });
+    
+    // User role filter
+    $('#userRoleFilter').change(function() {
+        loadUsers();
+    });
+});
+
+function updateDateTime() {
+    const now = new Date();
+    const options = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    };
+    $('#currentDateTime').text(now.toLocaleDateString('pt-BR', options));
+}
+
+function showSection(section) {
+    $('.content-section').hide();
+    $(`#${section}-section`).show();
+    
+    // Load section data
+    switch(section) {
+        case 'merchants':
+            loadMerchants();
+            break;
+        case 'users':
+            loadUsers();
+            break;
+    }
+}
+
+function loadDashboard() {
+    makeRequest('/api/admin/dashboard')
+    .done(function(response) {
+        const stats = response.stats;
+        $('#totalMerchants').text(stats.total_merchants);
+        $('#totalUsers').text(stats.total_users);
+        $('#totalAppointments').text(stats.total_appointments);
+        $('#pendingMerchants').text(stats.pending_merchants);
+        $('#newUsers30Days').text(stats.new_users_30_days);
+        
+        // Update chart
+        updateAppointmentsChart(response.appointments_by_status);
+    })
+    .fail(function(xhr) {
+        showAlert('Erro ao carregar dashboard', 'danger');
+    });
+}
+
+function updateAppointmentsChart(data) {
+    const ctx = document.getElementById('appointmentsChart').getContext('2d');
+    
+    if (appointmentsChart) {
+        appointmentsChart.destroy();
+    }
+    
+    const labels = Object.keys(data);
+    const values = Object.values(data);
+    
+    appointmentsChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels.map(label => {
+                const translations = {
+                    'scheduled': 'Agendado',
+                    'confirmed': 'Confirmado',
+                    'completed': 'Concluído',
+                    'cancelled': 'Cancelado',
+                    'no_show': 'Não Compareceu'
+                };
+                return translations[label] || label;
+            }),
+            datasets: [{
+                data: values,
+                backgroundColor: [
+                    '#667eea',
+                    '#764ba2',
+                    '#f093fb',
+                    '#f5576c',
+                    '#4facfe'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+function loadMerchants() {
+    const status = $('#merchantStatusFilter').val();
+    const url = status === 'all' ? '/api/admin/merchants' : `/api/admin/merchants?status=${status}`;
+    
+    $('#merchantsTableBody').html('<tr><td colspan="7" class="text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Carregando...</td></tr>');
+    
+    makeRequest(url)
+    .done(function(response) {
+        let html = '';
+        
+        if (response.merchants.length === 0) {
+            html = '<tr><td colspan="7" class="text-center py-4">Nenhum comerciante encontrado</td></tr>';
+        } else {
+            response.merchants.forEach(function(merchant) {
+                const statusBadge = merchant.is_approved ? 
+                    '<span class="badge bg-success">Aprovado</span>' : 
+                    '<span class="badge bg-warning">Pendente</span>';
+                
+                const createdAt = new Date(merchant.created_at).toLocaleDateString('pt-BR');
+                
+                html += `
+                    <tr>
+                        <td>${merchant.id}</td>
+                        <td>${merchant.business_name}</td>
+                        <td>${merchant.user ? merchant.user.username : 'N/A'}</td>
+                        <td>${merchant.user ? merchant.user.email : 'N/A'}</td>
+                        <td>${statusBadge}</td>
+                        <td>${createdAt}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                ${!merchant.is_approved ? 
+                                    `<button class="btn btn-success" onclick="approveMerchant(${merchant.id})" title="Aprovar">
+                                        <i class="fas fa-check"></i>
+                                    </button>` : 
+                                    `<button class="btn btn-warning" onclick="rejectMerchant(${merchant.id})" title="Rejeitar">
+                                        <i class="fas fa-times"></i>
+                                    </button>`
+                                }
+                                <button class="btn btn-info" onclick="viewMerchant(${merchant.id})" title="Visualizar">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteMerchant(${merchant.id})" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        $('#merchantsTableBody').html(html);
+    })
+    .fail(function(xhr) {
+        $('#merchantsTableBody').html('<tr><td colspan="7" class="text-center py-4 text-danger">Erro ao carregar comerciantes</td></tr>');
+    });
+}
+
+function loadUsers() {
+    const role = $('#userRoleFilter').val();
+    const url = role ? `/api/admin/users?role=${role}` : '/api/admin/users';
+    
+    $('#usersTableBody').html('<tr><td colspan="7" class="text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Carregando...</td></tr>');
+    
+    makeRequest(url)
+    .done(function(response) {
+        let html = '';
+        
+        if (response.users.length === 0) {
+            html = '<tr><td colspan="7" class="text-center py-4">Nenhum usuário encontrado</td></tr>';
+        } else {
+            response.users.forEach(function(user) {
+                const statusBadge = user.is_active ? 
+                    '<span class="badge bg-success">Ativo</span>' : 
+                    '<span class="badge bg-danger">Inativo</span>';
+                
+                const roleBadge = {
+                    'admin': '<span class="badge bg-primary">Admin</span>',
+                    'merchant': '<span class="badge bg-info">Comerciante</span>',
+                    'client': '<span class="badge bg-secondary">Cliente</span>'
+                }[user.role] || '<span class="badge bg-light">Desconhecido</span>';
+                
+                const createdAt = new Date(user.created_at).toLocaleDateString('pt-BR');
+                
+                html += `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>${user.username}</td>
+                        <td>${user.email}</td>
+                        <td>${roleBadge}</td>
+                        <td>${statusBadge}</td>
+                        <td>${createdAt}</td>
+                        <td>
+                            <button class="btn btn-sm ${user.is_active ? 'btn-warning' : 'btn-success'}" 
+                                    onclick="toggleUserStatus(${user.id})" 
+                                    title="${user.is_active ? 'Desativar' : 'Ativar'}">
+                                <i class="fas fa-${user.is_active ? 'ban' : 'check'}"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        $('#usersTableBody').html(html);
+    })
+    .fail(function(xhr) {
+        $('#usersTableBody').html('<tr><td colspan="7" class="text-center py-4 text-danger">Erro ao carregar usuários</td></tr>');
+    });
+}
+
+function addMerchant() {
+    const formData = {
+        username: $('#merchantUsername').val(),
+        email: $('#merchantEmail').val(),
+        password: $('#merchantPassword').val(),
+        business_name: $('#merchantBusinessName').val(),
+        phone: $('#merchantPhone').val(),
+        city: $('#merchantCity').val(),
+        address: $('#merchantAddress').val(),
+        description: $('#merchantDescription').val(),
+        is_approved: $('#merchantApproved').is(':checked')
+    };
+    
+    makeRequest('/api/admin/merchants', 'POST', formData)
+    .done(function(response) {
+        showAlert(response.message, 'success');
+        $('#addMerchantModal').modal('hide');
+        $('#addMerchantForm')[0].reset();
+        loadMerchants();
+        loadDashboard();
+    })
+    .fail(function(xhr) {
+        const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao criar comerciante';
+        showAlert(error, 'danger');
+    });
+}
+
+function approveMerchant(id) {
+    if (confirm('Tem certeza que deseja aprovar este comerciante?')) {
+        makeRequest(`/api/admin/merchants/${id}/approve`, 'POST')
+        .done(function(response) {
+            showAlert(response.message, 'success');
+            loadMerchants();
+            loadDashboard();
+        })
+        .fail(function(xhr) {
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao aprovar comerciante';
+            showAlert(error, 'danger');
+        });
+    }
+}
+
+function rejectMerchant(id) {
+    if (confirm('Tem certeza que deseja rejeitar este comerciante?')) {
+        makeRequest(`/api/admin/merchants/${id}/reject`, 'POST')
+        .done(function(response) {
+            showAlert(response.message, 'success');
+            loadMerchants();
+            loadDashboard();
+        })
+        .fail(function(xhr) {
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao rejeitar comerciante';
+            showAlert(error, 'danger');
+        });
+    }
+}
+
+function deleteMerchant(id) {
+    if (confirm('Tem certeza que deseja excluir este comerciante? Esta ação não pode ser desfeita.')) {
+        makeRequest(`/api/admin/merchants/${id}`, 'DELETE')
+        .done(function(response) {
+            showAlert(response.message, 'success');
+            loadMerchants();
+            loadDashboard();
+        })
+        .fail(function(xhr) {
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao excluir comerciante';
+            showAlert(error, 'danger');
+        });
+    }
+}
+
+function viewMerchant(id) {
+    // Implementar modal de visualização detalhada
+    showAlert('Funcionalidade de visualização em desenvolvimento', 'info');
+}
+
+function toggleUserStatus(id) {
+    makeRequest(`/api/admin/users/${id}/toggle-status`, 'POST')
+    .done(function(response) {
+        showAlert(response.message, 'success');
+        loadUsers();
+    })
+    .fail(function(xhr) {
+        const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao alterar status do usuário';
+        showAlert(error, 'danger');
+    });
+}
+
+function logout() {
+    makeRequest('/api/auth/logout', 'POST')
+    .done(function() {
+        window.location.href = '/login';
+    })
+    .fail(function() {
+        window.location.href = '/login';
+    });
+}
+</script>
+{% endblock %}
+

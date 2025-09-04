@@ -1,0 +1,1070 @@
+{% extends "base.html" %}
+
+{% block title %}Painel do Comerciante - Sistema de Agendamento{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="row g-0">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar">
+            <div class="p-3 text-center border-bottom border-secondary">
+                <i class="fas fa-store fa-2x text-primary mb-2"></i>
+                <h5 class="text-white mb-0">Meu Salão</h5>
+                <small class="text-light" id="merchantName">Comerciante</small>
+            </div>
+            
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="#" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt me-2"></i>
+                    Dashboard
+                </a>
+                <a class="nav-link" href="#" data-section="employees">
+                    <i class="fas fa-users me-2"></i>
+                    Funcionários
+                </a>
+                <a class="nav-link" href="#" data-section="services">
+                    <i class="fas fa-cut me-2"></i>
+                    Serviços
+                </a>
+                <a class="nav-link" href="#" data-section="appointments">
+                    <i class="fas fa-calendar-alt me-2"></i>
+                    Agendamentos
+                </a>
+                <a class="nav-link" href="#" data-section="clients">
+                    <i class="fas fa-user-friends me-2"></i>
+                    Clientes
+                </a>
+                <a class="nav-link" href="#" data-section="categories">
+                    <i class="fas fa-tags me-2"></i>
+                    Categorias
+                </a>
+                <a class="nav-link" href="#" data-section="profile">
+                    <i class="fas fa-cog me-2"></i>
+                    Perfil do Salão
+                </a>
+                <hr class="border-secondary">
+                <a class="nav-link text-danger" href="#" id="logoutBtn">
+                    <i class="fas fa-sign-out-alt me-2"></i>
+                    Sair
+                </a>
+            </nav>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <button class="btn btn-outline-primary d-md-none sidebar-toggle" onclick="toggleSidebar()">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="h3 mb-0 text-dark" id="pageTitle">Dashboard</h1>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="text-muted me-3" id="currentDateTime"></span>
+                    <div class="dropdown">
+                        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-user-circle me-2"></i>
+                            <span id="userDisplayName">Comerciante</span>
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" data-section="profile"><i class="fas fa-store me-2"></i>Perfil do Salão</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="#" id="logoutBtn2"><i class="fas fa-sign-out-alt me-2"></i>Sair</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="alerts-container"></div>
+            
+            <!-- Dashboard Section -->
+            <div id="dashboard-section" class="content-section">
+                <div class="row">
+                    <div class="col-md-3 mb-4">
+                        <div class="stats-card">
+                            <div class="stats-icon" style="background: linear-gradient(45deg, #667eea, #764ba2);">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <h3 class="mb-1" id="totalEmployees">0</h3>
+                            <p class="text-muted mb-0">Funcionários</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="stats-card">
+                            <div class="stats-icon" style="background: linear-gradient(45deg, #f093fb, #f5576c);">
+                                <i class="fas fa-cut"></i>
+                            </div>
+                            <h3 class="mb-1" id="totalServices">0</h3>
+                            <p class="text-muted mb-0">Serviços</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="stats-card">
+                            <div class="stats-icon" style="background: linear-gradient(45deg, #4facfe, #00f2fe);">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <h3 class="mb-1" id="totalAppointments">0</h3>
+                            <p class="text-muted mb-0">Total Agendamentos</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-4">
+                        <div class="stats-card">
+                            <div class="stats-icon" style="background: linear-gradient(45deg, #fa709a, #fee140);">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                            <h3 class="mb-1" id="todayAppointments">0</h3>
+                            <p class="text-muted mb-0">Hoje</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-chart-pie me-2"></i>
+                                    Agendamentos por Status
+                                </h5>
+                            </div>
+                            <div class="card-body">
+                                <canvas id="appointmentsChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-dollar-sign me-2"></i>
+                                    Receita do Mês
+                                </h5>
+                            </div>
+                            <div class="card-body text-center">
+                                <h2 class="text-success" id="monthlyRevenue">R$ 0,00</h2>
+                                <p class="text-muted">faturamento atual</p>
+                            </div>
+                        </div>
+                        
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-clock me-2"></i>
+                                    Próximos Agendamentos
+                                </h5>
+                            </div>
+                            <div class="card-body p-0">
+                                <div id="upcomingAppointments">
+                                    <div class="text-center py-3">
+                                        <i class="fas fa-spinner fa-spin"></i>
+                                        Carregando...
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Employees Section -->
+            <div id="employees-section" class="content-section" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>Gerenciar Funcionários</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
+                        <i class="fas fa-plus me-2"></i>
+                        Adicionar Funcionário
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Lista de Funcionários</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>Email</th>
+                                        <th>Telefone</th>
+                                        <th>Especialidades</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employeesTableBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4">
+                                            <i class="fas fa-spinner fa-spin me-2"></i>
+                                            Carregando...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Services Section -->
+            <div id="services-section" class="content-section" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>Gerenciar Serviços</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addServiceModal">
+                        <i class="fas fa-plus me-2"></i>
+                        Adicionar Serviço
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Lista de Serviços</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>Categoria</th>
+                                        <th>Preço</th>
+                                        <th>Duração</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="servicesTableBody">
+                                    <tr>
+                                        <td colspan="6" class="text-center py-4">
+                                            <i class="fas fa-spinner fa-spin me-2"></i>
+                                            Carregando...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Appointments Section -->
+            <div id="appointments-section" class="content-section" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>Gerenciar Agendamentos</h4>
+                    <div class="d-flex gap-2">
+                        <input type="date" class="form-control" id="appointmentDateFilter" style="width: auto;">
+                        <select class="form-select" id="appointmentStatusFilter" style="width: auto;">
+                            <option value="">Todos os Status</option>
+                            <option value="scheduled">Agendado</option>
+                            <option value="confirmed">Confirmado</option>
+                            <option value="completed">Concluído</option>
+                            <option value="cancelled">Cancelado</option>
+                            <option value="no_show">Não Compareceu</option>
+                        </select>
+                        <button class="btn btn-outline-primary" onclick="loadAppointments()">
+                            <i class="fas fa-sync"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Lista de Agendamentos</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Data/Hora</th>
+                                        <th>Cliente</th>
+                                        <th>Funcionário</th>
+                                        <th>Serviço</th>
+                                        <th>Valor</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="appointmentsTableBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4">
+                                            <i class="fas fa-spinner fa-spin me-2"></i>
+                                            Carregando...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Categories Section -->
+            <div id="categories-section" class="content-section" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>Gerenciar Categorias</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                        <i class="fas fa-plus me-2"></i>
+                        Adicionar Categoria
+                    </button>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Lista de Categorias</h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categoriesTableBody">
+                                    <!-- As categorias serão adicionadas aqui dinamicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Clients Section -->
+            <div id="clients-section" class="content-section" style="display: none;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4>Gerenciar Clientes</h4>
+                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addClientModal">
+                        <i class="fas fa-plus me-2"></i>
+                        Criar Conta de Cliente
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Profile Section -->
+            <div id="profile-section" class="content-section" style="display: none;">
+                <h4 class="mb-4">Perfil do Salão</h4>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">
+                            <i class="fas fa-store me-2"></i>
+                            Informações do Negócio
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="profileForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="businessName" class="form-label">Nome do Negócio</label>
+                                        <input type="text" class="form-control" id="businessName" name="business_name">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="businessPhone" class="form-label">Telefone</label>
+                                        <input type="tel" class="form-control" id="businessPhone" name="phone">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="businessDescription" class="form-label">Descrição</label>
+                                <textarea class="form-control" id="businessDescription" name="description" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label for="businessAddress" class="form-label">Endereço</label>
+                                        <input type="text" class="form-control" id="businessAddress" name="address">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="businessCity" class="form-label">Cidade</label>
+                                        <input type="text" class="form-control" id="businessCity" name="city">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>
+                                Salvar Alterações
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Employee Modal -->
+<div class="modal fade" id="addEmployeeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Adicionar Funcionário
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addEmployeeForm">
+                    <div class="mb-3">
+                        <label for="employeeName" class="form-label">Nome Completo</label>
+                        <input type="text" class="form-control" id="employeeName" name="name" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="employeeEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="employeeEmail" name="email">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="employeePhone" class="form-label">Telefone</label>
+                                <input type="tel" class="form-control" id="employeePhone" name="phone">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="employeeSpecialties" class="form-label">Especialidades</label>
+                        <textarea class="form-control" id="employeeSpecialties" name="specialties" rows="2" placeholder="Ex: Corte masculino, Coloração, Escova..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="addEmployeeForm" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>
+                    Salvar Funcionário
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Service Modal -->
+<div class="modal fade" id="addServiceModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-cut me-2"></i>
+                    Adicionar Serviço
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addServiceForm">
+                    <div class="mb-3">
+                        <label for="serviceName" class="form-label">Nome do Serviço</label>
+                        <input type="text" class="form-control" id="serviceName" name="name" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="serviceCategory" class="form-label">Categoria</label>
+                                <select class="form-select" id="serviceCategory" name="category">
+                                    <option value="">Selecione...</option>
+                                    <option value="Corte">Corte</option>
+                                    <option value="Coloração">Coloração</option>
+                                    <option value="Tratamento">Tratamento</option>
+                                    <option value="Escova">Escova</option>
+                                    <option value="Manicure">Manicure</option>
+                                    <option value="Pedicure">Pedicure</option>
+                                    <option value="Outros">Outros</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="servicePrice" class="form-label">Preço (R$)</label>
+                                <input type="number" class="form-control" id="servicePrice" name="price" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="serviceDuration" class="form-label">Duração (minutos)</label>
+                        <input type="number" class="form-control" id="serviceDuration" name="duration_minutes" min="15" step="15" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="serviceDescription" class="form-label">Descrição</label>
+                        <textarea class="form-control" id="serviceDescription" name="description" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="addServiceForm" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>
+                    Salvar Serviço
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Client Modal -->
+<div class="modal fade" id="addClientModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-plus me-2"></i>
+                    Criar Conta de Cliente
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addClientForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="clientUsername" class="form-label">Usuário</label>
+                                <input type="text" class="form-control" id="clientUsername" name="username" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="clientEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="clientEmail" name="email" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="clientPassword" class="form-label">Senha</label>
+                        <input type="password" class="form-control" id="clientPassword" name="password" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" form="addClientForm" class="btn btn-primary">
+                    <i class="fas fa-save me-2"></i>
+                    Criar Cliente
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let appointmentsChart;
+
+$(document).ready(function() {
+    // Update current date/time
+    updateDateTime();
+    setInterval(updateDateTime, 1000);
+    
+    // Load dashboard data
+    loadDashboard();
+    
+    // Navigation
+    $('.nav-link[data-section]').click(function(e) {
+        e.preventDefault();
+        const section = $(this).data('section');
+        showSection(section);
+        
+        $('.nav-link').removeClass('active');
+        $(this).addClass('active');
+        
+        $('#pageTitle').text($(this).text().trim());
+    });
+    
+    // Logout
+    $('#logoutBtn, #logoutBtn2').click(function(e) {
+        e.preventDefault();
+        logout();
+    });
+    
+    // Form submissions
+    $('#addEmployeeForm').submit(function(e) {
+        e.preventDefault();
+        addEmployee();
+    });
+    
+    $('#addServiceForm').submit(function(e) {
+        e.preventDefault();
+        addService();
+    });
+    
+    $('#addClientForm').submit(function(e) {
+        e.preventDefault();
+        addClient();
+    });
+    
+    // Filters
+    $('#appointmentDateFilter, #appointmentStatusFilter').change(function() {
+        loadAppointments();
+    });
+});
+
+function updateDateTime() {
+    const now = new Date();
+    const options = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    };
+    $('#currentDateTime').text(now.toLocaleDateString('pt-BR', options));
+}
+
+function showSection(section) {
+    $('.content-section').hide();
+    $(`#${section}-section`).show();
+    
+    // Load section data
+    switch(section) {
+        case 'employees':
+            loadEmployees();
+            bre
+        case 'appointments':
+            loadAppointments();
+            break;
+        case 'categories':
+        
+            break;
+    }
+}
+
+function loadDashboard() {
+    makeRequest('/api/merchant/dashboard')
+    .done(function(response) {
+        const stats = response.stats;
+        $('#totalEmployees').text(stats.total_employees);
+        $('#totalServices').text(stats.total_services);
+        $('#totalAppointments').text(stats.total_appointments);
+        $('#todayAppointments').text(stats.today_appointments);
+        $('#monthlyRevenue').text('R$ ' + stats.monthly_revenue.toLocaleString('pt-BR', {minimumFractionDigits: 2}));
+        
+        // Update merchant info
+        if (response.merchant) {
+            $('#merchantName').text(response.merchant.business_name);
+            $('#userDisplayName').text(response.merchant.business_name);
+        }
+        
+        // Update chart
+        updateAppointmentsChart(response.appointments_by_status);
+    })
+    .fail(function(xhr) {
+        showAlert('Erro ao carregar dashboard', 'danger');
+    });
+}
+
+function updateAppointmentsChart(data) {
+    const ctx = document.getElementById('appointmentsChart').getContext('2d');
+    
+    if (appointmentsChart) {
+        appointmentsChart.destroy();
+    }
+    
+    const labels = Object.keys(data);
+    const values = Object.values(data);
+    
+    if (labels.length === 0) {
+        ctx.font = '16px Arial';
+        ctx.fillStyle = '#6B7280';
+        ctx.textAlign = 'center';
+        ctx.fillText('Nenhum agendamento encontrado', ctx.canvas.width/2, ctx.canvas.height/2);
+        return;
+    }
+    
+    appointmentsChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: labels.map(label => {
+                const translations = {
+                    'scheduled': 'Agendado',
+                    'confirmed': 'Confirmado',
+                    'completed': 'Concluído',
+                    'cancelled': 'Cancelado',
+                    'no_show': 'Não Compareceu'
+                };
+                return translations[label] || label;
+            }),
+            datasets: [{
+                data: values,
+                backgroundColor: [
+                    '#667eea',
+                    '#764ba2',
+                    '#f093fb',
+                    '#f5576c',
+                    '#4facfe'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+}
+
+function loadEmployees() {
+    $('#employeesTableBody').html('<tr><td colspan="6" class="text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Carregando...</td></tr>');
+    
+    makeRequest('/api/merchant/employees')
+    .done(function(response) {
+        let html = '';
+        
+        if (response.employees.length === 0) {
+            html = '<tr><td colspan="6" class="text-center py-4">Nenhum funcionário cadastrado</td></tr>';
+        } else {
+            response.employees.forEach(function(employee) {
+                const statusBadge = employee.is_active ? 
+                    '<span class="badge bg-success">Ativo</span>' : 
+                    '<span class="badge bg-danger">Inativo</span>';
+                
+                html += `
+                    <tr>
+                        <td>${employee.name}</td>
+                        <td>${employee.email || 'N/A'}</td>
+                        <td>${employee.phone || 'N/A'}</td>
+                        <td>${employee.specialties || 'N/A'}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-info" onclick="editEmployee(${employee.id})" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteEmployee(${employee.id})" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        $('#employeesTableBody').html(html);
+    })
+    .fail(function(xhr) {
+        $('#employeesTableBody').html('<tr><td colspan="6" class="text-center py-4 text-danger">Erro ao carregar funcionários</td></tr>');
+    });
+}
+
+function loadServices() {
+    $('#servicesTableBody').html('<tr><td colspan="6" class="text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Carregando...</td></tr>');
+    
+    makeRequest('/api/merchant/services')
+    .done(function(response) {
+        let html = '';
+        
+        if (response.services.length === 0) {
+            html = '<tr><td colspan="6" class="text-center py-4">Nenhum serviço cadastrado</td></tr>';
+        } else {
+            response.services.forEach(function(service) {
+                const statusBadge = service.is_active ? 
+                    '<span class="badge bg-success">Ativo</span>' : 
+                    '<span class="badge bg-danger">Inativo</span>';
+                
+                const price = 'R$ ' + parseFloat(service.price).toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                const duration = service.duration_minutes + ' min';
+                
+                html += `
+                    <tr>
+                        <td>${service.name}</td>
+                        <td>${service.category || 'N/A'}</td>
+                        <td>${price}</td>
+                        <td>${duration}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-info" onclick="editService(${service.id})" title="Editar">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteService(${service.id})" title="Excluir">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        $('#servicesTableBody').html(html);
+    })
+    .fail(function(xhr) {
+        $('#servicesTableBody').html('<tr><td colspan="6" class="text-center py-4 text-danger">Erro ao carregar serviços</td></tr>');
+    });
+}
+
+function loadAppointments() {
+    const date = $('#appointmentDateFilter').val();
+    const status = $('#appointmentStatusFilter').val();
+    
+    let url = '/api/merchant/appointments';
+    const params = [];
+    if (date) params.push(`date=${date}`);
+    if (status) params.push(`status=${status}`);
+    if (params.length > 0) url += '?' + params.join('&');
+    
+    $('#appointmentsTableBody').html('<tr><td colspan="7" class="text-center py-4"><i class="fas fa-spinner fa-spin me-2"></i>Carregando...</td></tr>');
+    
+    makeRequest(url)
+    .done(function(response) {
+        let html = '';
+        
+        if (response.appointments.length === 0) {
+            html = '<tr><td colspan="7" class="text-center py-4">Nenhum agendamento encontrado</td></tr>';
+        } else {
+            response.appointments.forEach(function(appointment) {
+                const statusBadges = {
+                    'scheduled': '<span class="badge bg-primary">Agendado</span>',
+                    'confirmed': '<span class="badge bg-info">Confirmado</span>',
+                    'completed': '<span class="badge bg-success">Concluído</span>',
+                    'cancelled': '<span class="badge bg-danger">Cancelado</span>',
+                    'no_show': '<span class="badge bg-warning">Não Compareceu</span>'
+                };
+                
+                const statusBadge = statusBadges[appointment.status] || '<span class="badge bg-secondary">Desconhecido</span>';
+                const price = 'R$ ' + parseFloat(appointment.total_price).toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                const dateTime = new Date(appointment.appointment_date + 'T' + appointment.appointment_time).toLocaleString('pt-BR');
+                
+                html += `
+                    <tr>
+                        <td>${dateTime}</td>
+                        <td>${appointment.client ? appointment.client.username : 'N/A'}</td>
+                        <td>${appointment.employee ? appointment.employee.name : 'N/A'}</td>
+                        <td>${appointment.service ? appointment.service.name : 'N/A'}</td>
+                        <td>${price}</td>
+                        <td>${statusBadge}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-success" onclick="updateAppointmentStatus(${appointment.id}, 'confirmed')" title="Confirmar">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="btn btn-primary" onclick="updateAppointmentStatus(${appointment.id}, 'completed')" title="Concluir">
+                                    <i class="fas fa-check-double"></i>
+                                </button>
+                                <button class="btn btn-danger" onclick="updateAppointmentStatus(${appointment.id}, 'cancelled')" title="Cancelar">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+        
+        $('#appointmentsTableBody').html(html);
+    })
+    .fail(function(xhr) {
+        $('#appointmentsTableBody').html('<tr><td colspan="7" class="text-center py-4 text-danger">Erro ao carregar agendamentos</td></tr>');
+    });
+}
+
+function addEmployee() {
+    const formData = {
+        name: $('#employeeName').val(),
+        email: $('#employeeEmail').val(),
+        phone: $('#employeePhone').val(),
+        specialties: $('#employeeSpecialties').val()
+    };
+    
+    makeRequest('/api/merchant/employees', 'POST', formData)
+    .done(function(response) {
+        showAlert(response.message, 'success');
+        $('#addEmployeeModal').modal('hide');
+        $('#addEmployeeForm')[0].reset();
+        loadEmployees();
+        loadDashboard();
+    })
+    .fail(function(xhr) {
+        const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao criar funcionário';
+        showAlert(error, 'danger');
+    });
+}
+
+function addService() {
+    const formData = {
+        name: $('#serviceName').val(),
+        category: $("#serviceCategory").val() || null,
+        price: parseFloat($('#servicePrice').val()),
+        duration_minutes: parseInt($('#serviceDuration').val()),
+        description: $('#serviceDescription').val()
+    };
+    
+    makeRequest('/api/merchant/services', 'POST', formData)
+    .done(function(response) {
+        showAlert(response.message, 'success');
+        $('#addServiceModal').modal('hide');
+        $('#addServiceForm')[0].reset();
+        loadServices();
+        loadDashboard();
+    })
+    .fail(function(xhr) {
+        const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao criar serviço';
+        showAlert(error, 'danger');
+    });
+}
+
+function addClient() {
+    const formData = {
+        username: $('#clientUsername').val(),
+        email: $('#clientEmail').val(),
+        password: $('#clientPassword').val()
+    };
+    
+    makeRequest('/api/merchant/clients', 'POST', formData)
+    .done(function(response) {
+        showAlert(response.message, 'success');
+        $('#addClientModal').modal('hide');
+        $('#addClientForm')[0].reset();
+    })
+    .fail(function(xhr) {
+        const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao criar cliente';
+        showAlert(error, 'danger');
+    });
+}
+
+function updateAppointmentStatus(id, status) {
+    const statusNames = {
+        'confirmed': 'confirmar',
+        'completed': 'concluir',
+        'cancelled': 'cancelar'
+    };
+    
+    if (confirm(`Tem certeza que deseja ${statusNames[status]} este agendamento?`)) {
+        makeRequest(`/api/merchant/appointments/${id}/status`, 'PUT', {status: status})
+        .done(function(response) {
+            showAlert(response.message, 'success');
+            loadAppointments();
+            loadDashboard();
+        })
+        .fail(function(xhr) {
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao atualizar agendamento';
+            showAlert(error, 'danger');
+        });
+    }
+}
+
+function deleteEmployee(id) {
+    if (confirm('Tem certeza que deseja excluir este funcionário?')) {
+        makeRequest(`/api/merchant/employees/${id}`, 'DELETE')
+        .done(function(response) {
+            showAlert(response.message, 'success');
+            loadEmployees();
+            loadDashboard();
+        })
+        .fail(function(xhr) {
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao excluir funcionário';
+            showAlert(error, 'danger');
+        });
+    }
+}
+
+function deleteService(id) {
+    if (confirm('Tem certeza que deseja excluir este serviço?')) {
+        makeRequest(`/api/merchant/services/${id}`, 'DELETE')
+        .done(function(response) {
+            showAlert(response.message, 'success');
+            loadServices();
+            loadDashboard();
+        })
+        .fail(function(xhr) {
+            const error = xhr.responseJSON ? xhr.responseJSON.error : 'Erro ao excluir serviço';
+            showAlert(error, 'danger');
+        });
+    }
+}
+
+function editEmployee(id) {
+    showAlert('Funcionalidade de edição em desenvolvimento', 'info');
+}
+
+function editService(id) {
+    showAlert('Funcionalidade de edição em desenvolvimento', 'info');
+}
+
+function logout() {
+    makeRequest('/api/auth/logout', 'POST')
+    .done(function() {
+        window.location.href = '/login';
+    })
+    .fail(function() {
+        window.location.href = '/login';
+    });
+}
+</script>
+{% endblock %}
+
+
+
+<!-- Add Category Modal -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1" aria-labelledby="addCategoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addCategoryModalLabel">Adicionar Nova Categoria</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addCategoryForm">
+                    <div class="mb-3">
+                        <label for="categoryName" class="form-label">Nome da Categoria</label>
+                        <input type="text" class="form-control" id="categoryName" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="submit" class="btn btn-primary" id="saveCategoryBtn">Salvar Categoria</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="modal fade" id="editCategoryModal" tabindex="-1" aria-labelledby="editCategoryModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editCategoryModalLabel">Editar Categoria</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editCategoryForm">
+                    <input type="hidden" id="editCategoryId">
+                    <div class="mb-3">
+                        <label for="editCategoryName" class="form-label">Nome da Categoria</label>
+                        <input type="text" class="form-control" id="editCategoryName" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary" id="updateCategoryBtn">Atualizar Categoria</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+
+
+
+
